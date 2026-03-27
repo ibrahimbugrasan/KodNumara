@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#080808"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Hayatınızı Değiştirin</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c9a96e;
+    --gold-light: #e8d5a3;
+    --gold-dark: #8a6c3e;
+    --bg: #080808;
+    --surface: #111111;
+    --border: rgba(201,169,110,0.2);
+    --text: #f0ebe0;
+    --muted: rgba(240,235,224,0.45);
+  }
+
+  html {
+    height: 100%;
+    height: -webkit-fill-available;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+    padding: 24px 0;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,169,110,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 80% 80%, rgba(201,169,110,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .lines {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .lines::before, .lines::after {
+    content: '';
+    position: absolute;
+    border: 1px solid rgba(201,169,110,0.06);
+    border-radius: 50%;
+  }
+  .lines::before { width: min(700px,150vw); height: min(700px,150vw); top:50%; left:50%; transform:translate(-50%,-50%); }
+  .lines::after  { width: min(1100px,230vw); height: min(1100px,230vw); top:50%; left:50%; transform:translate(-50%,-50%); }
+
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; width: 2px; height: 2px;
+    background: var(--gold); border-radius: 50%; opacity: 0;
+    animation: twinkle var(--d,4s) var(--delay,0s) infinite;
+  }
+  @keyframes twinkle {
+    0%,100%{opacity:0;transform:scale(1);}
+    50%{opacity:var(--op,0.4);transform:scale(1.5);}
+  }
+
+  .card {
+    position: relative; z-index: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 44px 28px 40px;
+    width: min(440px, 92vw);
+    box-shadow:
+      0 0 0 1px rgba(201,169,110,0.05),
+      0 24px 60px rgba(0,0,0,0.7),
+      inset 0 1px 0 rgba(201,169,110,0.1);
+    animation: fadeUp 0.9s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  @keyframes fadeUp {
+    from{opacity:0;transform:translateY(28px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  .ornament { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
+  .ornament-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--gold-dark),transparent); }
+  .ornament-diamond { width:8px; height:8px; background:var(--gold); transform:rotate(45deg); flex-shrink:0; }
+
+  .headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300; font-style: italic;
+    font-size: 12px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gold);
+    text-align: center; margin-bottom: 14px;
+    opacity:0; animation: fadeUp 0.9s 0.15s cubic-bezier(.22,1,.36,1) forwards;
+  }
+
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: clamp(22px, 6vw, 32px);
+    line-height: 1.25; text-align: center;
+    color: var(--text); margin-bottom: 8px;
+    opacity:0; animation: fadeUp 0.9s 0.25s cubic-bezier(.22,1,.36,1) forwards;
+  }
+
+  .subtitle {
+    font-size: 11px; font-weight: 300;
+    letter-spacing: 0.1em; color: var(--muted);
+    text-align: center; margin-bottom: 36px;
+    opacity:0; animation: fadeUp 0.9s 0.35s cubic-bezier(.22,1,.36,1) forwards;
+  }
+
+  .field-label {
+    display: block; font-size: 10px; font-weight: 500;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 10px;
+    opacity:0; animation: fadeUp 0.9s 0.45s cubic-bezier(.22,1,.36,1) forwards;
+  }
+
+  .input-wrap {
+    position: relative; margin-bottom: 20px;
+    opacity:0; animation: fadeUp 0.9s 0.5s cubic-bezier(.22,1,.36,1) forwards;
+  }
+
+  .input-wrap input {
+    width: 100%;
+    /* Mobilde zoom'u önlemek için min 16px */
+    padding: 16px 18px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 18px;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    /* iOS için */
+    -webkit-tap-highlight-color: transparent;
+  }
+  .input-wrap input::placeholder { color: rgba(240,235,224,0.2); letter-spacing: 0.12em; }
+  .input-wrap input:focus {
+    border-color: rgba(201,169,110,0.55);
+    background: rgba(201,169,110,0.04);
+    box-shadow: 0 0 0 3px rgba(201,169,110,0.08);
+  }
+
+  .input-glow {
+    position:absolute; bottom:-1px; left:50%;
+    transform:translateX(-50%);
+    width:0; height:1px;
+    background:var(--gold); border-radius:1px;
+    transition:width 0.4s cubic-bezier(.22,1,.36,1);
+  }
+  .input-wrap input:focus ~ .input-glow { width:60%; }
+
+  .btn {
+    width: 100%;
+    /* Mobilde min 52px yükseklik — parmak dostu */
+    padding: 17px;
+    background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 60%, var(--gold-light) 100%);
+    border: none; border-radius: 14px;
+    color: #1a1200;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    cursor: pointer;
+    position: relative; overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.3s;
+    box-shadow: 0 4px 24px rgba(201,169,110,0.2);
+    opacity:0; animation: fadeUp 0.9s 0.6s cubic-bezier(.22,1,.36,1) forwards;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .btn::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);
+    opacity:0; transition:opacity 0.3s;
+  }
+  .btn:active { transform:scale(0.98); box-shadow:0 2px 12px rgba(201,169,110,0.2); }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .btn-inner { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:10px; }
+
+  .spinner {
+    display:none; width:14px; height:14px;
+    border:2px solid rgba(26,18,0,0.3);
+    border-top-color:#1a1200;
+    border-radius:50%;
+    animation:spin 0.7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .toast {
+    position: fixed;
+    bottom: max(28px, env(safe-area-inset-bottom, 28px));
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    padding: 13px 24px;
+    border-radius: 50px;
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 0.07em;
+    opacity:0; pointer-events:none;
+    transition: opacity 0.4s, transform 0.4s;
+    z-index:99; white-space:nowrap;
+    max-width: 90vw; text-align:center;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.ok  { background:rgba(80,160,100,0.15); border:1px solid rgba(80,160,100,0.4); color:#7ecf8e; }
+  .toast.err { background:rgba(200,60,60,0.15);  border:1px solid rgba(200,60,60,0.4);  color:#e88; }
+</style>
+</head>
+<body>
+
+<div class="lines"></div>
+<div class="stars" id="stars"></div>
+
+<div class="card">
+  <div class="ornament">
+    <div class="ornament-line"></div>
+    <div class="ornament-diamond"></div>
+    <div class="ornament-line"></div>
+  </div>
+
+  <p class="headline">Fırsat Kapınızda</p>
+  <h1 class="title">Hayatınızın Değişmesi<br>İçin Numaranızı Girin</h1>
+  <p class="subtitle">Sizi biz arayacağız &mdash; ilk adımı siz atın</p>
+
+  <label class="field-label" for="numara">Telefon Numaranız</label>
+
+  <div class="input-wrap">
+    <input
+      type="tel"
+      id="numara"
+      placeholder="05__ ___ __ __"
+      maxlength="16"
+      autocomplete="tel"
+      inputmode="tel"
+    />
+    <div class="input-glow"></div>
+  </div>
+
+  <button class="btn" id="btn" onclick="gonder()">
+    <span class="btn-inner">
+      <span class="spinner" id="spinner"></span>
+      <span id="btn-text">Gönder</span>
+    </span>
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const starsEl = document.getElementById('stars');
+  for(let i=0;i<40;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${3+Math.random()*5}s;--delay:${Math.random()*6}s;--op:${0.15+Math.random()*0.4};`;
+    starsEl.appendChild(s);
+  }
+
+  document.getElementById('numara').addEventListener('input',function(e){
+    let val=e.target.value.replace(/\D/g,'');
+    if(val.length>11) val=val.slice(0,11);
+    let fmt='';
+    if(val.length>0) fmt=val.slice(0,4);
+    if(val.length>4) fmt+=' '+val.slice(4,7);
+    if(val.length>7) fmt+=' '+val.slice(7,9);
+    if(val.length>9) fmt+=' '+val.slice(9,11);
+    e.target.value=fmt;
+  });
+
+  function showToast(msg,tip){
+    const t=document.getElementById('toast');
+    t.textContent=msg;
+    t.className=`toast ${tip} show`;
+    setTimeout(()=>t.className='toast',3200);
+  }
+
+  async function gonder(){
+    const btn=document.getElementById('btn');
+    const spinner=document.getElementById('spinner');
+    const btnText=document.getElementById('btn-text');
+    const numara=document.getElementById('numara').value.replace(/\s/g,'');
+
+    if(numara.length<10){showToast('Lütfen geçerli bir numara girin.','err');return;}
+
+    btn.disabled=true;
+    spinner.style.display='block';
+    btnText.textContent='Gönderiliyor...';
+
+    try{
+      const res=await fetch('/numara-gonder',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({numara})
+      });
+      const data=await res.json();
+      if(data.basari){ window.location.href='/tesekkur'; }
+      else{ showToast('Hata: '+data.mesaj,'err'); }
+    }catch{
+      showToast('Bağlantı hatası, tekrar deneyin.','err');
+    }finally{
+      btn.disabled=false;
+      spinner.style.display='none';
+      btnText.textContent='Gönder';
+    }
+  }
+
+  document.getElementById('numara').addEventListener('keydown',e=>{
+    if(e.key==='Enter') gonder();
+  });
+</script>
+</body>
+</html>

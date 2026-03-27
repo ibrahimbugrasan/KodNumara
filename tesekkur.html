@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#060008"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Teşekkürler</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;height:-webkit-fill-available;}
+body{
+  min-height:100vh;min-height:-webkit-fill-available;
+  background:#060008;overflow:hidden;
+  font-family:'Montserrat',sans-serif;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+canvas{position:fixed;inset:0;z-index:1;}
+.text-block{
+  position:relative;z-index:2;text-align:center;
+  /* Mobilde gülün altına düşmesin diye dinamik margin */
+  margin-top: min(300px, 52vw);
+  opacity:0;transition:opacity 2.2s ease;pointer-events:none;
+  padding: 0 24px;
+}
+.text-block.show{opacity:1;}
+.text-block h1{
+  font-family:'Cormorant Garamond',serif;font-weight:600;
+  font-size:clamp(22px,6vw,36px);
+  color:#f5dde0;letter-spacing:0.05em;
+}
+.text-block p{
+  margin-top:8px;font-size:10px;font-weight:300;
+  letter-spacing:0.22em;text-transform:uppercase;
+  color:rgba(220,160,170,0.45);
+}
+.orn{display:flex;align-items:center;gap:10px;width:180px;margin:14px auto 0;}
+.orn-l{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(180,40,60,0.4),transparent);}
+.orn-d{width:5px;height:5px;background:#b0283c;transform:rotate(45deg);flex-shrink:0;}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="text-block" id="tb">
+  <h1>Teşekkürler</h1>
+  <div class="orn"><div class="orn-l"></div><div class="orn-d"></div><div class="orn-l"></div></div>
+  <p style="margin-top:12px;">En kısa sürede sizinle iletişime geçeceğiz</p>
+</div>
+<script>
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H,cx,cy;
+function resize(){
+  W=canvas.width=window.innerWidth;
+  H=canvas.height=window.innerHeight;
+  cx=W/2; cy=H/2;
+}
+resize();
+window.addEventListener('resize',()=>{resize();init();});
+
+function bez3(p0,p1,p2,p3,t){const u=1-t;return u*u*u*p0+3*u*u*t*p1+3*u*t*t*p2+t*t*t*p3;}
+
+function petalPath(ctx,cx,cy,angle,rx,ry,curl){
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  function rot(x,y){return[cx+x*cos-y*sin,cy+x*sin+y*cos];}
+  const[bx,by]=rot(0,-ry);
+  const[lx,ly]=rot(-rx,-ry*0.3);
+  const[rx2,ry2]=rot(rx,-ry*0.3);
+  const[ex,ey]=rot(curl,ry*0.15);
+  ctx.beginPath();
+  ctx.moveTo(ex,ey);
+  ctx.bezierCurveTo(lx-rx*0.4,ly+ry*0.5,lx,by+ry*0.2,bx,by);
+  ctx.bezierCurveTo(rx2,by+ry*0.2,rx2+rx*0.4,ly+ry*0.5,ex,ey);
+  ctx.closePath();
+}
+
+function drawPetal(ctx,cx,cy,angle,rx,ry,curl,hi,base,sh,alpha){
+  ctx.save();ctx.globalAlpha=alpha;
+  petalPath(ctx,cx,cy,angle,rx,ry,curl);
+  const g=ctx.createRadialGradient(
+    cx+Math.cos(angle+0.3)*rx*0.3,cy+Math.sin(angle+0.3)*ry*0.3,0,
+    cx,cy,Math.max(rx,ry)*1.4);
+  g.addColorStop(0,hi);g.addColorStop(0.4,base);g.addColorStop(1,sh);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle=sh;ctx.lineWidth=0.6;ctx.stroke();
+  const cos=Math.cos(angle),sin=Math.sin(angle);
+  ctx.beginPath();
+  ctx.moveTo(cx+curl*cos*0.5,cy+curl*sin*0.5);
+  const tipX=cx-Math.sin(angle)*ry*0.85,tipY=cy+Math.cos(angle)*ry*0.85;
+  ctx.quadraticCurveTo(cx,cy-ry*0.2,tipX,tipY);
+  ctx.strokeStyle='rgba(80,0,15,0.35)';ctx.lineWidth=0.8;ctx.stroke();
+  ctx.restore();
+}
+
+function drawRose(cx,cy,R,elapsed,progress){
+  const p=Math.min(1,progress);
+
+  if(p>0.05){
+    const sp=Math.min(1,(p-0.05)/0.15);
+    ctx.save();ctx.globalAlpha=sp;
+    ctx.beginPath();
+    ctx.moveTo(cx+R*0.06,cy+R*0.82);
+    ctx.bezierCurveTo(cx+R*0.1,cy+R*1.05,cx+R*0.04,cy+R*1.18,cx,cy+R*1.32);
+    ctx.lineWidth=R*0.055;ctx.strokeStyle='#1a5c12';ctx.lineCap='round';ctx.stroke();
+    ctx.lineWidth=R*0.025;ctx.strokeStyle='#2d8a1f';ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx+R*0.06,cy+R*1.02);
+    ctx.bezierCurveTo(cx+R*0.28,cy+R*0.88,cx+R*0.44,cy+R*0.96,cx+R*0.38,cy+R*1.1);
+    ctx.bezierCurveTo(cx+R*0.3,cy+R*1.18,cx+R*0.08,cy+R*1.12,cx+R*0.06,cy+R*1.02);
+    ctx.fillStyle='#2a7018';ctx.fill();
+    ctx.strokeStyle='#1a5010';ctx.lineWidth=0.5;ctx.stroke();
+    ctx.restore();
+  }
+
+  if(p>0.08){
+    const sp=Math.min(1,(p-0.08)/0.18);
+    for(let i=0;i<5;i++){
+      const a=(i/5)*Math.PI*2+Math.PI*0.1;
+      const sR=R*0.42,sRy=R*0.28;
+      ctx.save();ctx.globalAlpha=sp*0.9;
+      ctx.beginPath();
+      const sx=cx+Math.cos(a)*R*0.08,sy=cy+R*0.62;
+      ctx.moveTo(sx,sy);
+      ctx.bezierCurveTo(sx+Math.cos(a)*sR*0.5,sy-sRy*0.4,sx+Math.cos(a)*sR,sy-sRy*1.1,sx+Math.cos(a)*sR*0.9,sy-sRy*1.45);
+      ctx.bezierCurveTo(sx+Math.cos(a)*sR*0.5,sy-sRy*0.9,sx+Math.cos(a)*sR*0.1,sy-sRy*0.5,sx,sy);
+      const sg=ctx.createLinearGradient(sx,sy,sx+Math.cos(a)*sR,sy-sRy*1.4);
+      sg.addColorStop(0,'#1e6010');sg.addColorStop(1,'#3aaa22');
+      ctx.fillStyle=sg;ctx.fill();
+      ctx.strokeStyle='#155008';ctx.lineWidth=0.5;ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  const outerAngles=[0,1,2,3,4].map(i=>(i/5)*Math.PI*2);
+  outerAngles.forEach((a,i)=>{
+    const start=0.12+i*0.06;if(p<=start)return;
+    const lp=Math.min(1,(p-start)/0.22);
+    const animR=R*(0.52+0.48*lp),animRy=R*(0.62+0.38*lp)*lp;
+    const tilt=a+Math.PI*0.5;
+    const ld=Math.cos(a-Math.PI*0.25)*0.5+0.5;
+    drawPetal(ctx,cx+Math.cos(a)*R*0.18*lp,cy+Math.sin(a)*R*0.18*lp,tilt,animR*0.82,animRy,Math.cos(a)*R*0.06,
+      `rgba(${220+Math.floor(ld*35)},${20+Math.floor(ld*15)},25,1)`,
+      `rgba(${175+Math.floor(ld*20)},8,12,1)`,
+      `rgba(${85+Math.floor(ld*20)},3,8,1)`,lp);
+  });
+
+  const midAngles=[0,1,2,3,4].map(i=>(i/5)*Math.PI*2+Math.PI/5);
+  midAngles.forEach((a,i)=>{
+    const start=0.32+i*0.05;if(p<=start)return;
+    const lp=Math.min(1,(p-start)/0.2);
+    const animR=R*(0.36+0.32*lp),animRy=R*(0.46+0.3*lp)*lp;
+    const tilt=a+Math.PI*0.5;
+    const ld=Math.cos(a-Math.PI*0.2)*0.5+0.5;
+    drawPetal(ctx,cx+Math.cos(a)*R*0.1*lp,cy+Math.sin(a)*R*0.1*lp,tilt,animR*0.78,animRy,Math.cos(a)*R*0.04,
+      `rgba(${210+Math.floor(ld*30)},${15+Math.floor(ld*10)},20,1)`,
+      `rgba(${165+Math.floor(ld*20)},6,10,1)`,
+      `rgba(${75+Math.floor(ld*15)},2,6,1)`,lp);
+  });
+
+  const innerAngles=[0,1,2,3,4].map(i=>(i/5)*Math.PI*2+Math.PI/10);
+  innerAngles.forEach((a,i)=>{
+    const start=0.54+i*0.04;if(p<=start)return;
+    const lp=Math.min(1,(p-start)/0.18);
+    const animR=R*(0.2+0.18*lp),animRy=R*(0.28+0.18*lp)*lp;
+    const tilt=a+Math.PI*0.5;
+    const ld=Math.cos(a-Math.PI*0.15)*0.5+0.5;
+    drawPetal(ctx,cx+Math.cos(a)*R*0.05*lp,cy+Math.sin(a)*R*0.05*lp,tilt,animR*0.7,animRy,Math.cos(a)*R*0.025,
+      `rgba(${225+Math.floor(ld*25)},${18+Math.floor(ld*8)},22,1)`,
+      `rgba(${170+Math.floor(ld*15)},6,10,1)`,
+      `rgba(${70+Math.floor(ld*10)},2,5,1)`,lp);
+  });
+
+  if(p>0.72){
+    const bp=Math.min(1,(p-0.72)/0.28);
+    ctx.save();ctx.globalAlpha=bp;
+    const bR=R*0.14*bp;
+    const bg2=ctx.createRadialGradient(cx-bR*0.3,cy-bR*0.3,0,cx,cy,bR*1.1);
+    bg2.addColorStop(0,'rgba(255,80,90,1)');
+    bg2.addColorStop(0.4,'rgba(200,15,25,1)');
+    bg2.addColorStop(1,'rgba(60,0,8,1)');
+    ctx.beginPath();ctx.arc(cx,cy,bR,0,Math.PI*2);
+    ctx.fillStyle=bg2;ctx.fill();
+    const sp2=ctx.createRadialGradient(cx-bR*0.28,cy-bR*0.28,0,cx-bR*0.1,cy-bR*0.1,bR*0.5);
+    sp2.addColorStop(0,'rgba(255,200,210,0.7)');
+    sp2.addColorStop(1,'rgba(255,200,210,0)');
+    ctx.beginPath();ctx.arc(cx,cy,bR,0,Math.PI*2);
+    ctx.fillStyle=sp2;ctx.fill();
+    ctx.restore();
+  }
+}
+
+const PARTICLES=500;
+let particles=[];
+function init(){
+  particles=[];
+  // Mobilde güle daha küçük radius
+  const R=Math.min(W,H)*0.30;
+  for(let i=0;i<PARTICLES;i++){
+    const a=Math.random()*Math.PI*2;
+    const r=Math.random()*R*0.9;
+    const tx=cx+Math.cos(a)*r, ty=cy+Math.sin(a)*r*0.9;
+    const edge=Math.floor(Math.random()*4);
+    let sx,sy;
+    if(edge===0){sx=Math.random()*W;sy=-30;}
+    else if(edge===1){sx=W+30;sy=Math.random()*H;}
+    else if(edge===2){sx=Math.random()*W;sy=H+30;}
+    else{sx=-30;sy=Math.random()*H;}
+    particles.push({sx,sy,tx,ty,x:sx,y:sy,
+      delay:Math.random()*2.8,dur:0.9+Math.random()*1.0,
+      alpha:0,arrived:false,
+      size:1.5+Math.random()*2.5,
+      color:`hsl(${340+Math.random()*30},${80+Math.random()*20}%,${35+Math.random()*30}%)`
+    });
+  }
+}
+init();
+
+const dust=Array.from({length:35},()=>({
+  x:Math.random()*9999,y:Math.random()*9999,
+  r:0.5+Math.random()*1.2,al:0.05+Math.random()*0.12,
+  vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,
+}));
+
+let startTime=null,textShown=false;
+function eio(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+
+function animate(ts){
+  if(!startTime)startTime=ts;
+  const elapsed=(ts-startTime)/1000;
+  ctx.clearRect(0,0,W,H);
+
+  const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H));
+  bg.addColorStop(0,'#180308');bg.addColorStop(1,'#060008');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  dust.forEach(d=>{
+    d.x+=d.vx;d.y+=d.vy;
+    if(d.x<0)d.x=W;if(d.x>W)d.x=0;
+    if(d.y<0)d.y=H;if(d.y>H)d.y=0;
+    ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(200,60,80,${d.al})`;ctx.fill();
+  });
+
+  let arrivedN=0;
+  particles.forEach(p=>{
+    const t=elapsed-p.delay;if(t<=0)return;
+    const prog=Math.min(1,t/p.dur);
+    const ease=eio(prog);
+    p.x=p.sx+(p.tx-p.sx)*ease;
+    p.y=p.sy+(p.ty-p.sy)*ease;
+    p.alpha=Math.min(1,t*2);
+    if(ease>=0.999)p.arrived=true;
+    if(p.arrived)arrivedN++;
+    ctx.globalAlpha=p.alpha*0.5;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fillStyle=p.color;ctx.fill();
+    ctx.globalAlpha=1;
+  });
+
+  // Mobilde güle biraz yukarı kaydır (metin için yer aç)
+  const R=Math.min(W,H)*0.30;
+  const roseOffsetY = H > W ? -H*0.06 : 0; // dikey ekranda biraz yukarı
+  const roseP=Math.max(0,(elapsed-0.6)/3.2);
+  drawRose(cx, cy+roseOffsetY, R, elapsed, roseP);
+
+  if(roseP>0.5){
+    const gi=(roseP-0.5)*2*(0.06+0.03*Math.sin(elapsed*1.5));
+    const gp=ctx.createRadialGradient(cx,cy+roseOffsetY,0,cx,cy+roseOffsetY,R*1.1);
+    gp.addColorStop(0,`rgba(200,20,40,${gi})`);
+    gp.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=gp;ctx.fillRect(0,0,W,H);
+  }
+
+  if(roseP>=0.98&&!textShown){textShown=true;document.getElementById('tb').classList.add('show');}
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
